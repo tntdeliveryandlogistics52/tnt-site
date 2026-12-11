@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TNT Delivery and Logistics</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--r:#e10600;--k:#0a0a0a;--g:#1c1c1f;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--k);color:var(--w)}
+nav{display:flex;align-items:center;gap:16px;padding:10px 16px;background:#000;border-bottom:2px solid var(--r);flex-wrap:wrap}
+nav img{height:44px}nav a{color:#fff;text-decoration:none;cursor:pointer}nav .sp{flex:1}
+main{max-width:980px;margin:auto;padding:16px}
+.hero{text-align:center;padding:24px 0}.hero img{max-width:100%;width:560px}
+.card{background:var(--g);border:1px solid #333;border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+input,select,textarea,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #444;background:#111;color:#fff;width:100%}
+button,.btn{background:var(--r);border:0;cursor:pointer;font-weight:600;width:auto;padding:10px 18px;color:#fff}
+.stat b{display:block;font-size:28px;color:var(--r)}
+.tl{border-left:3px solid var(--r);margin-left:8px;padding-left:14px}.tl div{margin:0 0 14px;position:relative}
+.tl div:before{content:"";position:absolute;left:-22px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--r);animation:p 2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 6px #e1060040}}
+.err{color:#ff6b6b}.muted{color:#aaa;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #333;text-align:left}
+footer{text-align:center;padding:24px;border-top:2px solid var(--r);margin-top:30px}footer a{color:#fff}
+#rc{display:none}
+@media print{body *{visibility:hidden}#rc,#rc *{visibility:visible}#rc{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:24px}}
+</style></head><body>
+<nav><a href="#/" style="font-weight:800;font-size:18px;color:var(--r)">TNT DELIVERY AND LOGISTICS</a><a href="#/">Home</a><a href="#/services">Services</a><a href="#/track">Track Shipment</a><a href="#/contact">Contact</a><span class="sp"></span><a href="#/login">Staff Login</a></nav>
+<main id="app"></main>
+<footer><b id="fn">TNT Delivery and Logistics</b><br>
+<a id="fp" href="tel:+12362010679">+1 (236) 201-0679</a> · <a id="fe" href="mailto:tntdeliveryandlogistics52@gmail.com">tntdeliveryandlogistics52@gmail.com</a><br>
+<a href="#/services">Shipping Services</a> · <a href="#/track">Track Shipment</a> · <a href="#/contact">Contact Us</a> · <a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms</a><br>
+<span class="muted">© <span id="yr"></span> TNT Delivery and Logistics. All rights reserved.</span></footer>
+<div id="rc"></div>
+<script>
+const SB=supabase.createClient("https://lrhhhozhezfjizdkletz.supabase.co","sb_publishable_vpW6qYjdOkUv0jXp9PkENw_z4nM4PUI");
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#yr").textContent=new Date().getFullYear();
+const STATUSES=["Shipment Requested","Shipment Registered","Package Picked Up","Processing at Origin Facility","In Transit","Arrived at International Airport","Customs Processing","Customs Cleared","Arrived at Destination Country","Out for Delivery","Delivered","Delivery Attempted","On Hold"];
+const CODES="AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
+const dn=new Intl.DisplayNames(["en"],{type:"region"});
+const flag=c=>[...c].map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join("");
+const COUNTRIES=CODES.map(c=>`${flag(c)} ${dn.of(c)}`).sort((a,b)=>a.slice(5).localeCompare(b.slice(5)));
+const dl=`<datalist id="cl">${COUNTRIES.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+let ME=null;
+async function loadSettings(){const{data}=await SB.rpc("get_public_tracking",{code:"x"});}
+const routes={
+"":()=>`<div class="hero"><h1 style="color:var(--r);margin:0">TNT DELIVERY AND LOGISTICS</h1><h2>Fast. Secure. Global.</h2>
+<div class="card"><form onsubmit="go(event)"><div class="grid"><input id="tn" placeholder="Enter tracking number e.g. TNT-2026-839472" required><button>Track Shipment</button></div></form></div></div>
+<div class="grid"><div class="card">✈️ <b>Air Freight</b><br><span class="muted">Fast international air cargo.</span></div><div class="card">🚢 <b>Sea Freight</b><br><span class="muted">Container and bulk shipping.</span></div><div class="card">⚡ <b>Express Delivery</b><br><span class="muted">Time-critical door to door.</span></div><div class="card">📦 <b>Package Handling</b><br><span class="muted">Secure handling worldwide.</span></div></div>`,
+services:()=>`<h2>Our Services</h2><div class="card"><b>International Shipping</b><p>Worldwide courier and freight between any two countries.</p></div><div class="card"><b>Air Freight · Sea Freight · Express Delivery · Package Handling</b><p>Choose the speed and method that fits your cargo.</p></div>`,
+contact:()=>`<h2>Contact Us</h2><div class="card"><p>📞 <a style="color:#fff" href="tel:+12362010679">+1 (236) 201-0679</a></p><p>✉️ <a style="color:#fff" href="mailto:tntdeliveryandlogistics52@gmail.com">tntdeliveryandlogistics52@gmail.com</a></p></div>`,
+privacy:()=>`<h2>Privacy Policy</h2><div class="card">Customer details are stored securely and are visible only to authorised staff. Public tracking shows only shipment progress.</div>`,
+terms:()=>`<h2>Terms and Conditions</h2><div class="card">Shipments are subject to customs rules of the origin and destination countries. Contact us for full terms.</div>`,
+track:()=>`<h2>Track Shipment</h2><div class="card"><form onsubmit="go(event)"><div class="grid"><input id="tn" placeholder="TNT-2026-839472" required><button>Track</button></div></form></div><div id="res"></div>`,
+login:()=>`<h2>Staff / Admin Login</h2><div class="card"><form onsubmit="login(event)"><div class="grid"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Log in</button></div><p id="le" class="err"></p></form></div>`
+};
+function go(e){e.preventDefault();location.hash="#/track/"+encodeURIComponent($("#tn").value.trim())}
+async function doTrack(code){
+ const r=$("#res");if(!r)return;$("#tn").value=code;r.innerHTML='<div class="card muted">Searching…</div>';
+ const{data,error}=await SB.rpc("get_public_tracking",{code});
+ if(error||!data){r.innerHTML='<div class="card err"><b>Tracking number not found.</b><br>Please check the number and try again, or contact customer service.</div>';return}
+ const a=data.agent;
+ r.innerHTML=`<div class="card"><h3>${esc(data.tracking_number)}</h3><p><b style="color:var(--r)">${esc(data.status)}</b></p>
+ <div class="grid"><div>From<br><b>${esc(data.origin)}</b></div><div>To<br><b>${esc(data.destination)}</b></div><div>Current location<br><b>${esc(data.current_location||"—")}</b></div><div>Est. delivery<br><b>${esc(data.est_delivery||"—")}</b></div><div>Registered<br><b>${new Date(data.registered_at).toLocaleDateString()}</b></div><div>Package<br><b>${esc(data.description||"—")}</b></div></div></div>
+ ${a?`<div class="card"><b>Delivery agent</b><div style="display:flex;gap:12px;align-items:center;margin-top:8px">${a.photo_path?`<img style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="https://lrhhhozhezfjizdkletz.supabase.co/storage/v1/object/public/agent-photos/${encodeURIComponent(a.photo_path)}">`:""}<div>${esc(a.name)}<br>ID: ${esc(a.agent_code)}<br><span class="muted">${esc(a.phone||"")} ${esc(a.email||"")}</span></div></div></div>`:""}
+ <div class="card"><b>Progress</b><div class="tl" style="margin-top:12px">${data.history.map(h=>`<div><b>${esc(h.status)}</b><br>${new Date(h.at).toLocaleString()} · ${esc(h.location||"")}<br><span class="muted">${esc(h.message||"")}</span></div>`).join("")||'<span class="muted">No updates yet.</span>'}</div></div>
+ <p class="muted">Customer service: ${esc(data.contact.company_phone)} · ${esc(data.contact.company_email)}</p>`;
+}
+async function login(e){e.preventDefault();const{error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});
+ if(error)$("#le").textContent="Invalid email or password.";else location.hash="#/dashboard"}
+async function dash(){
+ const{data:{user}}=await SB.auth.getUser();if(!user){location.hash="#/login";return}
+ const{data:p}=await SB.from("profiles").select("*").eq("id",user.id).single();
+ if(!p||p.suspended){app.innerHTML='<div class="card err">Account not authorised or suspended.</div>';return}
+ ME={...p,id:user.id};
+ const{data:ag}=await SB.from("delivery_agents").select("*").order("full_name");window.AG=ag||[];
+ const{data:stg}=await SB.from("system_settings").select("*");window.ST=Object.fromEntries((stg||[]).map(r=>[r.key,r.value]));
+ window.PF=[];if(p.role==="admin"){const{data:pf}=await SB.from("profiles").select("*").order("created_at");PF=pf||[]}
+ const{data:sh}=await SB.from("shipments").select("*").eq("archived",false).order("created_at",{ascending:false});
+ const n=f=>sh.filter(f).length;
+ const f=(k,l,req)=>`<input id="${k}" placeholder="${l}"${req?" required":""}>`;
+ const party=k=>`<h4>${k==="s"?"Sender":"Receiver"}</h4><div class="grid">${f(k+"n","Full name",1)}<input id="${k}co" list="cl" placeholder="Country (type to search)" required>${f(k+"st","State/region")}${f(k+"ci","City",1)}${f(k+"ad","Full address",1)}${f(k+"ph","Phone",1)}${f(k+"em","Email")}${f(k+"tg","Telegram (optional)")}${f(k+"zg","Zangi (optional)")}</div>`;
+ app.innerHTML=`${dl}<h2>Dashboard <span class="muted">(${esc(p.role)}: ${esc(p.full_name)})</span> <button onclick="SB.auth.signOut().then(()=>location.hash='#/')" style="float:right">Log out</button></h2>
+ <div class="grid"><div class="card stat">Total<b>${sh.length}</b></div><div class="card stat">Pending<b>${n(s=>["Shipment Requested","Shipment Registered"].includes(s.status))}</b></div><div class="card stat">In transit<b>${n(s=>s.status==="In Transit")}</b></div><div class="card stat">Delivered<b>${n(s=>s.status==="Delivered")}</b></div><div class="card stat">On hold<b>${n(s=>s.status==="On Hold")}</b></div></div>
+ <div class="card"><h3>New shipment</h3><form onsubmit="newShip(event)">${party("s")}${party("r")}<h4>Shipment</h4><div class="grid">${f("d","Package description",1)}${f("cat","Category")}<input id="wt" type="number" step="0.1" placeholder="Weight (kg)"><input id="pc" type="number" value="1" min="1"><select id="ty"><option>Air Freight</option><option>Sea Freight</option><option>Express Delivery</option><option>Road</option></select><input id="ed" type="date"><input id="in" placeholder="Special instructions"></div><br><button>Create shipment &amp; generate tracking number</button><p id="ne" class="err"></p></form></div>
+ ${p.role==="admin"?`<div class="card"><h3>Company settings</h3><form onsubmit="saveSettings(event)"><div class="grid"><input id="scn" value="${esc(ST.company_name)}" placeholder="Company name"><input id="scp" value="${esc(ST.company_phone)}" placeholder="Phone"><input id="sce" type="email" value="${esc(ST.company_email)}" placeholder="Email"></div><br><button>Save settings</button> <span id="sm" class="muted"></span></form></div>`:""}
+ ${p.role==="admin"?`<div class="card"><h3>Staff accounts (${PF.length})</h3><p class="muted">Step 1: create the login in Supabase (Authentication → Users → Add user). Step 2: paste that user's ID here.</p><form onsubmit="addProfile(event)"><div class="grid"><input id="pid" placeholder="Auth user ID (UUID)" required><input id="pnm" placeholder="Full name" required><select id="prl"><option value="staff">Staff</option><option value="admin">Admin</option></select></div><br><button>Add account</button><p id="pe" class="err"></p></form><div style="overflow-x:auto"><table><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr>${PF.map(x=>`<tr><td>${esc(x.full_name)}</td><td>${esc(x.role)}</td><td>${x.suspended?"Suspended":"Active"}</td><td>${x.id===ME.id?"(you)":`<button onclick="setProf('${x.id}',${!x.suspended})">${x.suspended?"Reactivate":"Suspend"}</button>`}</td></tr>`).join("")}</table></div></div>`:""}
+ <div class="card"><h3>Delivery agents (${AG.length})</h3>${p.role==="admin"?`<form onsubmit="addAgent(event)"><div class="grid">${f("an","Full name",1)}${f("ac","Agent ID number",1)}<input id="aco" list="cl" placeholder="Country">${f("ar","Assigned region")}${f("aph","Business phone")}${f("aem","Business email")}<input id="apf" type="file" accept="image/*"><select id="aes"><option>active</option><option>inactive</option></select></div><br><button>Add agent</button><p id="ae" class="err"></p></form>`:""}
+ <div style="overflow-x:auto"><table><tr><th>Name</th><th>ID</th><th>Country</th><th>Region</th><th>Status</th><th>Shipments</th></tr>${AG.map(a=>`<tr><td>${esc(a.full_name)}</td><td>${esc(a.agent_code)}</td><td>${esc(a.country||"")}</td><td>${esc(a.region||"")}</td><td>${esc(a.employment_status)}</td><td>${sh.filter(s=>s.agent_id===a.id).length}</td></tr>`).join("")}</table></div></div>
+ <div class="card"><h3>Shipments</h3><input id="q" placeholder="Search tracking number or country…" oninput="filt()"> <button onclick="exportCsv()" style="margin-top:8px">Export report (CSV)</button><div style="overflow-x:auto"><table id="tb"></table></div></div>`;
+ window.SH=sh;filt();
+}
+function filt(){const q=($("#q")?.value||"").toLowerCase();
+ $("#tb").innerHTML="<tr><th>Tracking</th><th>Route</th><th>Status</th><th>Update</th></tr>"+SH.filter(s=>(s.tracking_number+s.origin_country+s.dest_country).toLowerCase().includes(q)).map(s=>`<tr><td>${esc(s.tracking_number)} <a style="color:var(--r);cursor:pointer" onclick="navigator.clipboard.writeText('${esc(s.tracking_number)}')">copy</a> <a style="color:var(--r);cursor:pointer" onclick="receipt('${s.id}')">receipt</a>${ME.role==="admin"?` <a style="color:#ff6b6b;cursor:pointer" onclick="archive('${s.id}')">archive</a>`:""}</td><td>${esc(s.origin_country)} → ${esc(s.dest_country)}</td><td>${esc(s.status)}<br><select onchange="assign('${s.id}',this.value)"><option value="">No agent</option>${AG.filter(a=>a.employment_status==="active").map(a=>`<option value="${a.id}"${a.id===s.agent_id?" selected":""}>${esc(a.full_name)} (${esc(a.agent_code)})</option>`).join("")}</select></td><td><select id="st${s.id}">${STATUSES.map(x=>`<option${x===s.status?" selected":""}>${x}</option>`).join("")}</select><input id="lo${s.id}" placeholder="Location"><input id="ms${s.id}" placeholder="Message"><button onclick="upd('${s.id}')">Save</button></td></tr>`).join("")}
+async function addAgent(e){e.preventDefault();const v=i=>$("#"+i).value.trim()||null,fl=$("#apf").files[0];let path=null;
+ if(fl){path=crypto.randomUUID()+"."+(fl.name.split(".").pop()||"jpg");const u=await SB.storage.from("agent-photos").upload(path,fl);if(u.error){$("#ae").textContent=u.error.message;return}}
+ const c=v("aco");const{error}=await SB.from("delivery_agents").insert({full_name:v("an"),agent_code:v("ac"),country:c?c.slice(c.indexOf(" ")+1):null,region:v("ar"),business_phone:v("aph"),business_email:v("aem"),photo_path:path,employment_status:$("#aes").value});
+ if(error)$("#ae").textContent=error.message;else dash()}
+async function addProfile(e){e.preventDefault();const{error}=await SB.from("profiles").insert({id:$("#pid").value.trim(),full_name:$("#pnm").value.trim(),role:$("#prl").value});
+ if(error)$("#pe").textContent=error.message;else dash()}
+async function setProf(id,s){const{error}=await SB.from("profiles").update({suspended:s}).eq("id",id);if(error)alert(error.message);else dash()}
+function exportCsv(){const q=($("#q")?.value||"").toLowerCase(),cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=SH.filter(s=>(s.tracking_number+s.origin_country+s.dest_country).toLowerCase().includes(q));
+ const out=[["Tracking","Status","Origin country","Origin city","Destination country","Destination city","Registered","Est. delivery","Agent"].map(cell).join(",")].concat(rows.map(s=>{const a=AG.find(x=>x.id===s.agent_id);return [s.tracking_number,s.status,s.origin_country,s.origin_city,s.dest_country,s.dest_city,s.created_at,s.est_delivery,a?a.full_name:""].map(cell).join(",")}));
+ const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));l.download="tnt-shipments-"+new Date().toISOString().slice(0,10)+".csv";l.click()}
+async function saveSettings(e){e.preventDefault();const rows=[["company_name","scn"],["company_phone","scp"],["company_email","sce"]].map(([key,i])=>({key,value:$("#"+i).value.trim()}));
+ const{error}=await SB.from("system_settings").upsert(rows);$("#sm").textContent=error?error.message:"Saved.";if(!error)ST=Object.fromEntries(rows.map(r=>[r.key,r.value]))}
+async function archive(id){if(!confirm("Archive this shipment? It will disappear from public tracking."))return;
+ const{error}=await SB.from("shipments").update({archived:true}).eq("id",id);if(error)alert(error.message);else dash()}
+async function assign(id,a){const{error}=await SB.from("shipments").update({agent_id:a||null}).eq("id",id);if(error)alert(error.message);else dash()}
+async function upd(id){const{error}=await SB.from("tracking_history").insert({shipment_id:id,status:$("#st"+id).value,location:$("#lo"+id).value||null,message:$("#ms"+id).value||null,created_by:ME.id});
+ if(error)alert(error.message);else dash()}
+async function newShip(e){e.preventDefault();const v=i=>$("#"+i).value.trim()||null,cn=s=>s?s.slice(s.indexOf(" ")+1):null;
+ const{data:sh,error}=await SB.from("shipments").insert({origin_country:cn(v("sco")),origin_city:v("sci"),dest_country:cn(v("rco")),dest_city:v("rci"),description:v("d"),category:v("cat"),weight_kg:v("wt"),package_count:+v("pc")||1,shipment_shipping:undefined,shipment_type:v("ty"),est_delivery:v("ed"),instructions:v("in"),current_location:v("sci"),created_by:ME.id}).select().single();
+ if(error){$("#ne").textContent=error.message;return}
+ const mk=k=>({shipment_id:sh.id,full_name:v(k+"n"),country:cn(v(k+"co")),state:v(k+"st"),city:v(k+"ci"),address:v(k+"ad"),phone:v(k+"ph"),email:v(k+"em"),telegram:v(k+"tg"),zangi:v(k+"zg")});
+ const r1=await SB.from("senders").insert(mk("s")),r2=await SB.from("receivers").insert(mk("r"));
+ await SB.from("tracking_history").insert({shipment_id:sh.id,status:"Shipment Registered",location:sh.origin_city,message:"Shipment registered",created_by:ME.id});
+ if(r1.error||r2.error){alert((r1.error||r2.error).message)}
+ alert("Tracking number: "+sh.tracking_number);await dash();receipt(sh.id)}
+async function receipt(id){const{data:s}=await SB.from("shipments").select("*,senders(*),receivers(*)").eq("id",id).single();
+ const p=x=>x?`${esc(x.full_name)}<br>${esc(x.address)}, ${esc(x.city)}, ${esc(x.country)}<br>${esc(x.phone)}`:"";
+ $("#rc").innerHTML=`<h1>${esc(ST.company_name)}</h1><p>Tel ${esc(ST.company_phone)} · ${esc(ST.company_email)}</p><h2>Shipment Receipt</h2><h2>${esc(s.tracking_number)}</h2><p>Date: ${new Date(s.created_at).toLocaleString()}</p><p><b>Sender</b><br>${p(s.senders)}</p><p><b>Receiver</b><br>${p(s.receivers)}</p><p>${esc(s.description)} · ${esc(s.weight_kg||"")} kg · ${esc(s.shipment_type||"")} · ${esc(s.origin_country)} → ${esc(s.dest_country)}</p>`;
+ setTimeout(()=>print(),200)}
+async function route(){const h=decodeURIComponent(location.hash.slice(2)),[p,arg]=h.split("/");
+ if(p==="dashboard"){return dash()}
+ app.innerHTML=(routes[p||""]||routes[""])();
+ if(p==="track"&&arg)doTrack(arg)}
+addEventListener("hashchange",route);route();
+</script></body></html>
