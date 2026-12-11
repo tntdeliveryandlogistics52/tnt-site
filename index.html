@@ -63,10 +63,19 @@ async function doTrack(code){
  const a=data.agent;
  r.innerHTML=`<div class="card"><h3>${esc(data.tracking_number)}</h3><p><b style="color:var(--r)">${esc(data.status)}</b></p>
  <div class="grid"><div>From<br><b>${esc(data.origin)}</b></div><div>To<br><b>${esc(data.destination)}</b></div><div>Current location<br><b>${esc(data.current_location||"—")}</b></div><div>Est. delivery<br><b>${esc(data.est_delivery||"—")}</b></div><div>Registered<br><b>${new Date(data.registered_at).toLocaleDateString()}</b></div><div>Package<br><b>${esc(data.description||"—")}</b></div></div></div>
- ${a?`<div class="card"><b>Delivery agent</b><div style="display:flex;gap:12px;align-items:center;margin-top:8px">${a.photo_path?`<img style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="https://lrhhhozhezfjizdkletz.supabase.co/storage/v1/object/public/agent-photos/${encodeURIComponent(a.photo_path)}">`:""}<div>${esc(a.name)}<br>ID: ${esc(a.agent_code)}<br><span class="muted">${esc(a.phone||"")} ${esc(a.email||"")}</span></div></div></div>`:""}
+ ${a?`<div class="card"><b>Delivery agent</b><div style="display:flex;gap:12px;align-items:center;margin-top:8px">${a.photo_path?`<img style="width:64px;height:64px;border-radius:50%;object-fit:cover" src="https://lrhhhozhezfjizdkletz.supabase.co/storage/v1/object/public/agent-photos/${encodeURIComponent(a.photo_path)}">`:""}<div>${esc(a.name)}<br>ID: ${esc(a.agent_code)}<br><span class="muted">${esc(a.phone||"")} ${esc(a.email||"")}<br>${esc([a.country,a.region].filter(Boolean).join(", "))}${a.status?" · "+esc(a.status):""}</span></div></div></div>`:""}
+ <div class="card"><b>Sender and receiver</b><div class="grid" style="margin-top:8px"><div>Sender<br><b>${esc(data.sender?.name)}</b><br><span class="muted">${esc([data.sender?.city,data.sender?.country].filter(Boolean).join(", "))}</span></div><div>Receiver<br><b>${esc(data.receiver?.name)}</b><br><span class="muted">${esc([data.receiver?.city,data.receiver?.country].filter(Boolean).join(", "))}</span></div></div>
+ <p class="muted">Sender or receiver? Enter the last 4 digits of the phone number used at registration to view full details.</p><div class="grid"><input id="l4" maxlength="4" inputmode="numeric" placeholder="Last 4 digits"><button onclick="verifyParties('${esc(data.tracking_number)}')">View full details</button></div><div id="full"></div></div>
  <div class="card"><b>Progress</b><div class="tl" style="margin-top:12px">${data.history.map(h=>`<div><b>${esc(h.status)}</b><br>${new Date(h.at).toLocaleString()} · ${esc(h.location||"")}<br><span class="muted">${esc(h.message||"")}</span></div>`).join("")||'<span class="muted">No updates yet.</span>'}</div></div>
  <p class="muted">Customer service: ${esc(data.contact.company_phone)} · ${esc(data.contact.company_email)}</p>`;
 }
+async function verifyParties(code){const box=$("#full"),l4=$("#l4").value.trim();
+ if(!/^\d{4}$/.test(l4)){box.innerHTML='<p class="err">Enter exactly 4 digits.</p>';return}
+ box.innerHTML='<p class="muted">Checking…</p>';
+ const{data,error}=await SB.rpc("get_party_details",{code,last4:l4});
+ if(error||!data||data.error){box.innerHTML='<p class="err">'+(data&&data.error==="locked"?"Too many attempts. Please try again in 30 minutes or contact customer service.":"Those digits do not match. Please try again.")+'</p>';return}
+ const rows=p=>[["Full name",p.full_name],["Country",p.country],["State/region",p.state],["City",p.city],["Address",p.address],["Phone",p.phone],["Email",p.email],["Telegram",p.telegram],["Zangi",p.zangi]].filter(r=>r[1]).map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
+ box.innerHTML=`<div class="grid" style="margin-top:12px"><div><b>Sender</b><table>${rows(data.sender||{})}</table></div><div><b>Receiver</b><table>${rows(data.receiver||{})}</table></div></div>`}
 async function login(e){e.preventDefault();const{error}=await SB.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});
  if(error)$("#le").textContent="Invalid email or password.";else location.hash="#/dashboard"}
 async function dash(){
