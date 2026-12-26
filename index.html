@@ -179,7 +179,7 @@ function logVisit(){if(LS.get("tnt_consent")!=="yes")return;
  const ua=navigator.userAgent,dev=/Tablet|iPad/i.test(ua)?"tablet":/Mobi|Android|iPhone/i.test(ua)?"mobile":"desktop",
  br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Other";
  let ref="";try{ref=document.referrer?new URL(document.referrer).hostname:""}catch{}
- SB.rpc("log_visit",{p_session:sid,p_page:(location.hash||"#/").split("/")[1]||"home",p_device:dev,p_browser:br,p_ref:ref,p_returning:ret})}
+ SB.rpc("log_visit",{p_session:sid,p_page:(location.hash||"#/").split("/")[1]||"home",p_device:dev,p_browser:br,p_ref:ref,p_returning:ret,p_tz:null
 async function loadStats(){const since=new Date(Date.now()-7*864e5).toISOString();
  const{data}=await SB.from("page_views").select("session,page,device,browser,referrer,is_returning,created_at").gte("created_at",since).order("created_at",{ascending:false}).limit(3000);
  const d=data||[],now=Date.now(),sess=(f)=>new Set(d.filter(f).map(x=>x.session)).size,
