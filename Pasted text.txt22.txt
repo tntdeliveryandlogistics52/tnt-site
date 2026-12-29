@@ -1,0 +1,309 @@
+
+/* Global delivery showcase. Load after the main script. */
+(()=>{
+const SV=`✈️|International Package Delivery|Cross-border parcels with customs paperwork.
+🏠|Domestic Package Delivery|Parcels within a single country.
+⚡|Express Delivery|Priority handling for urgent items.
+⏱️|Same-Day Delivery|Collection and delivery on one day, where available.
+🌅|Next-Day Delivery|Delivery the following day, where available.
+🛫|Air Freight|Time-sensitive cargo by air.
+🚢|Sea Freight|Containers and bulk goods by sea.
+🚚|Road Transportation|Overland haulage.
+📦|Cargo Shipping|Larger consignments of goods.
+🏢|Business Logistics|Regular shipping for companies.
+🚪|Door-to-Door Delivery|From sender’s door to receiver’s door.
+🏬|Warehouse and Storage|Short and longer term storage.
+🛒|E-commerce Package Delivery|Orders sent for online sellers.
+📄|Document Delivery|Careful handling of papers.
+🍷|Fragile Package Handling|Extra protection for breakables.
+🏗️|Heavy Cargo Transportation|Oversized and heavy loads.`
+.split("\n").map(l=>l.split("|"));
+
+const DEF={
+delivered:500000000,
+countries:125,
+locations:2500,
+success:98.9,
+businesses:50000,
+rejected:"",
+held:"",
+daily:98,
+weekly:98.4,
+monthly:98.9
+};
+
+const NAMES={
+delivered:"Packages delivered",
+countries:"Countries covered",
+locations:"Delivery locations",
+success:"Success rate %",
+businesses:"Business customers",
+rejected:"Rejected packages",
+held:"Held packages",
+daily:"Daily performance %",
+weekly:"Weekly performance %",
+monthly:"Monthly performance %"
+};
+
+let S={...DEF};
+
+const stat=(k,icon,col,suf="")=>{
+let v=S[k];
+
+if(v===""){
+const a=k==="held"?[7,11,5,14,8]:[12,18,9,23,15];
+v=a[new Date().getDate()%5];
+}
+
+return `<div class="card gd" style="border-color:${col}">
+${icon}
+<b class="gn" data-v="${+v||0}" data-s="${suf}"
+style="display:block;font-size:26px;color:${col}">0</b>
+${NAMES[k]}
+</div>`;
+};
+
+const map=()=>{
+const h=[
+["North America",70,60],
+["South America",115,145],
+["Europe",185,50],
+["Africa",200,115],
+["Asia",280,65],
+["Australia",325,155]
+];
+
+return `<svg viewBox="0 0 380 200"
+style="width:100%;background:#0d1320;border-radius:14px"
+role="img" aria-label="Illustrative global shipping network">
+${h.map(([n,x,y],i)=>{
+const[,a,b]=h[(i+1)%6];
+
+return `<path class="gr"
+d="M${x} ${y}Q${(x+a)/2} ${Math.min(y,b)-35} ${a} ${b}"
+fill="none" stroke="#e10600"/>
+<ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#ffffff14"/>
+<circle cx="${x}" cy="${y}" r="4" fill="#f5c451"/>
+<text x="${x}" y="${y+16}" fill="#fff"
+font-size="10" text-anchor="middle">✈ ${n}</text>`;
+}).join("")}
+</svg>`;
+};
+
+const base=routes.services;
+
+routes.services=()=>`
+<style>
+.gd{text-align:center;transition:.25s;margin:0}
+.gd:hover{transform:translateY(-4px)}
+.gr{stroke-dasharray:6 5;animation:gr 1.5s linear infinite}
+@keyframes gr{to{stroke-dashoffset:-22}}
+.gb{
+padding:26px 14px;
+border-radius:16px;
+text-align:center;
+font-weight:800;
+font-size:20px;
+margin:14px 0;
+background:linear-gradient(120deg,#5c0b08,#14213d)
+}
+@media(prefers-reduced-motion:reduce){
+.gr{animation:none}
+}
+</style>
+
+${base()}
+
+<div class="gb">🚚 FAST. SAFE. RELIABLE.</div>
+
+<h2>GLOBAL PACKAGE DELIVERY SERVICES</h2>
+
+<div class="grid">
+${SV.map(([i,n,d])=>`
+<div class="card gd">
+<div style="font-size:54px;border-radius:10px;
+background:linear-gradient(135deg,#3b0a0a,#14213d)">
+${i}
+</div>
+<h3>${n}</h3>
+<p class="muted">${d}</p>
+<details>
+<summary class="btn">Learn More</summary>
+<p>
+Availability, price and timing depend on the route and package.
+<a class="err" href="#/support">Ask our team</a>.
+</p>
+</details>
+</div>
+`).join("")}
+</div>
+
+<div class="gb">✈️ DELIVERING POSSIBILITIES WORLDWIDE.</div>
+
+<h2>OUR GLOBAL DELIVERY PERFORMANCE</h2>
+
+<div class="grid">
+${stat("delivered","🚚","#35d07f","+")}
+${stat("countries","🌍","#6cb6ff","+")}
+${stat("locations","📍","#6cb6ff","+")}
+${stat("success","✅","#35d07f","%")}
+${stat("businesses","🏢","#f5c451","+")}
+${stat("rejected","⛔","#ff6b4a")}
+${stat("held","⏸️","#ffb020")}
+</div>
+
+<p class="muted">
+“Held” illustrates packages paused for processing, inspection or documentation.
+</p>
+
+<div class="grid">
+${stat("daily","📅","#35d07f","%")}
+${stat("weekly","🗓️","#35d07f","%")}
+${stat("monthly","📈","#35d07f","%")}
+</div>
+
+<div class="gb">📦 YOUR PACKAGES, OUR PRIORITY.</div>
+
+<h2>Global network</h2>
+${map()}
+
+<p class="muted">
+Illustrative network, not confirmed operating locations.
+</p>
+
+<h2>Package statuses</h2>
+
+<div class="grid">
+${[
+["✅","Successfully Delivered","#35d07f"],
+["🚚","In Transit","#6cb6ff"],
+["⚙️","Processing","#b794f6"],
+["📬","Awaiting Collection","#4fd1c5"],
+["⏸️","Temporarily Held","#ffb020"],
+["🔁","Delivery Attempted","#f5e051"],
+["⛔","Delivery Rejected","#ff5c5c"]
+].map(([i,n,c],x)=>`
+<div class="card gd" style="border-left:5px solid ${c}">
+${i} <b style="color:${c}">${n}</b>
+<br>
+<span class="muted">DEMO-00${x+1} · sample record</span>
+</div>
+`).join("")}
+</div>
+
+<div class="gb">🌐 GLOBAL REACH. LOCAL CARE.</div>
+`;
+
+function count(){
+const els=app.querySelectorAll(".gn");
+if(!els.length)return;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+if(!e.isIntersecting)return;
+
+io.unobserve(e.target);
+
+const el=e.target;
+const v=+el.dataset.v;
+const dec=v%1?1:0;
+let t0;
+
+const step=t=>{
+t0??=t;
+const p=Math.min((t-t0)/1800,1);
+
+el.textContent=(v*(1-(1-p)**3)).toLocaleString("en-US",{
+minimumFractionDigits:dec,
+maximumFractionDigits:dec
+})+el.dataset.s;
+
+if(p<1)requestAnimationFrame(step);
+};
+
+requestAnimationFrame(step);
+}));
+
+els.forEach(e=>io.observe(e));
+}
+
+window.gdSave=async e=>{
+e.preventDefault();
+
+const o={};
+
+for(const k in DEF){
+const v=$("#gd_"+k).value;
+
+o[k]=v===""?
+(k==="rejected"||k==="held"?"":DEF[k]):
++v;
+}
+
+const{error}=await SB.from("system_settings").upsert({
+key:"delivery_stats",
+value:JSON.stringify(o)
+});
+
+$("#gdm").textContent=error?error.message:"Saved.";
+
+if(!error)S=o;
+};
+
+function place(){
+count();
+
+if($("#q")&&!$("#gdbox")&&ME?.role==="admin"){
+
+app.insertAdjacentHTML("beforeend",`
+<div class="card" id="gdbox">
+<h3>Delivery statistics</h3>
+
+<p class="muted">
+Leave rejected or held blank to rotate sample numbers daily.
+</p>
+
+<form onsubmit="gdSave(event)">
+<div class="grid">
+${Object.keys(DEF).map(k=>`
+<label>
+${NAMES[k]}
+<input id="gd_${k}" type="number"
+step="any" min="0" value="${esc(S[k])}">
+</label>
+`).join("")}
+</div>
+
+<p>
+<button>Save statistics</button>
+<span id="gdm"></span>
+</p>
+</form>
+</div>
+`);
+}
+}
+
+new MutationObserver(place).observe(app,{childList:true});
+
+(async()=>{
+const{data}=await SB.from("system_settings")
+.select("value")
+.eq("key","delivery_stats")
+.maybeSingle();
+
+try{
+if(data){
+S={
+...DEF,
+...(typeof data.value==="string"
+?JSON.parse(data.value)
+:data.value)
+};
+}
+}catch{}
+
+if(location.hash.startsWith("#/services"))route();
+else place();
+
+})();
+})();
